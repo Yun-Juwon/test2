@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>간단한 클릭 게임</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        h2 {
+            color: #555;
+        }
+        canvas {
+            border: 4px solid #333;
+            background-color: #fff;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>파란 상자를 클릭하세요!</h1>
+    <h2>현재 점수: <span id="score" style="color: #2563eb; font-weight: bold;">0</span></h2>
+    
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+    <script>
+        // 1. 기본 설정
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        let score = 0;
+
+        // 2. 상자 정보 설정
+        let box = {
+            x: 175,
+            y: 175,
+            size: 50,
+            color: 'blue'
+        };
+
+        // 3. 화면에 상자 그리기 함수
+        function drawBox() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // 이전 화면 지우기
+            ctx.fillStyle = box.color;
+            ctx.fillRect(box.x, box.y, box.size, box.size);   // 새로운 위치에 그리기
+        }
+
+        // 4. 상자를 무작위 위치로 이동시키는 함수
+        function moveBox() {
+            // 캔버스 밖으로 나가지 않도록 범위 설정
+            box.x = Math.random() * (canvas.width - box.size);
+            box.y = Math.random() * (canvas.height - box.size);
+            drawBox();
+        }
+
+        // 5. 클릭 이벤트 처리 (마우스 클릭 시 점수 올리고 이동)
+        canvas.addEventListener('mousedown', function(event) {
+            // 마우스 클릭 좌표 계산
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = event.clientX - rect.left;
+            const mouseY = event.clientY - rect.top;
+
+            // 클릭한 위치가 상자 내부인지 확인
+            if (mouseX >= box.x && mouseX <= box.x + box.size &&
+                mouseY >= box.y && mouseY <= box.y + box.size) {
+                score++;                   // 점수 증가
+                scoreElement.innerText = score; // 화면 점수 업데이트
+                moveBox();                 // 상자 이동
+            }
+        });
+
+        // 6. 게임 시작 시 최초 한 번 그리기
+        drawBox();
+    </script>
+</body>
+</html>
